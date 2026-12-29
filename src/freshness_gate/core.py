@@ -228,6 +228,9 @@ def classify_claims(
     summary["invalid_current_date"] = sum(
         "invalid_date" in item["flags"] for item in current
     )
+    summary["invalid_current_item"] = sum(
+        "invalid_current_item" in item["flags"] for item in current
+    )
 
     return {
         "window": {

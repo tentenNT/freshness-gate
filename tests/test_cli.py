@@ -45,6 +45,14 @@ class CliTests(unittest.TestCase):
         )
         self.assertEqual(code, 0)
 
+    def test_invalid_window_argument_exit_code(self):
+        stdout = io.StringIO()
+        stderr = io.StringIO()
+        with redirect_stdout(stdout), redirect_stderr(stderr):
+            with self.assertRaises(SystemExit) as raised:
+                main(["-", "--from", "2026-99-99", "--to", "2026-12-30"])
+        self.assertEqual(raised.exception.code, 1)
+
     def test_broken_json_exit_code(self):
         code, stdout, stderr = self.run_cli("{broken")
         self.assertEqual(code, 1)

@@ -125,6 +125,7 @@ class ClassifyClaimsTests(unittest.TestCase):
             "invalid_current_item",
             result["current_limits_or_prices"][0]["flags"],
         )
+        self.assertEqual(result["summary"]["invalid_current_item"], 1)
 
 
 if __name__ == "__main__":

@@ -21,8 +21,15 @@ def _parse_window_date(value: str) -> date:
         ) from exc
 
 
+class _ArgumentParser(argparse.ArgumentParser):
+    def exit(self, status: int = 0, message: str | None = None) -> None:
+        # argparse uses exit code 2 for argument errors, but this tool
+        # reserves 2 for strict-mode freshness failures.
+        super().exit(1 if status == 2 else status, message)
+
+
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
+    parser = _ArgumentParser(
         prog="freshness-gate",
         description=(
             "Classify dated claims from a structured search summary against "
