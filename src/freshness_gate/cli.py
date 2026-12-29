@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from datetime import date
 from pathlib import Path
@@ -12,7 +13,14 @@ from typing import Any
 from .core import FreshnessError, classify_claims
 
 
+_WINDOW_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
 def _parse_window_date(value: str) -> date:
+    if not _WINDOW_DATE_RE.fullmatch(value):
+        raise argparse.ArgumentTypeError(
+            f"expected YYYY-MM-DD, got {value!r}"
+        )
     try:
         return date.fromisoformat(value)
     except ValueError as exc:

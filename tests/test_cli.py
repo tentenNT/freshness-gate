@@ -83,6 +83,16 @@ class CliTests(unittest.TestCase):
                 main(["-", "--from", "2026-99-99", "--to", "2026-12-30"])
         self.assertEqual(raised.exception.code, 1)
 
+    def test_non_hyphenated_window_date_formats_are_rejected(self):
+        for value in ("20261230", "2026-W01-3"):
+            with self.subTest(value=value):
+                stdout = io.StringIO()
+                stderr = io.StringIO()
+                with redirect_stdout(stdout), redirect_stderr(stderr):
+                    with self.assertRaises(SystemExit) as raised:
+                        main(["-", "--from", value, "--to", "2026-12-30"])
+                self.assertEqual(raised.exception.code, 1)
+
     def test_broken_json_exit_code(self):
         code, stdout, stderr = self.run_cli("{broken")
         self.assertEqual(code, 1)
