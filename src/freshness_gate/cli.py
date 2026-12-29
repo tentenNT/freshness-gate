@@ -79,7 +79,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def _read_input(path: str) -> Any:
-    text = sys.stdin.read() if path == "-" else Path(path).read_text(encoding="utf-8")
+    if path == "-":
+        text = sys.stdin.buffer.read().decode("utf-8")
+    else:
+        text = Path(path).read_text(encoding="utf-8")
     return json.loads(text)
 
 

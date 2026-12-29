@@ -3,6 +3,7 @@ import json
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
+from unittest.mock import patch
 from pathlib import Path
 
 from freshness_gate.cli import main
@@ -38,6 +39,35 @@ class CliTests(unittest.TestCase):
         )
         self.assertEqual(code, 2)
         self.assertEqual(json.loads(stdout)["summary"]["stale"], 1)
+
+    def test_strict_invalid_date_exit_code(self):
+        code, stdout, _ = self.run_cli(
+            {"important_changes": [{"date": "2026-02-30", "fact": "invalid"}]},
+            "--strict",
+        )
+        self.assertEqual(code, 2)
+        self.assertEqual(json.loads(stdout)["summary"]["invalid_date"], 1)
+
+    def test_stdin_utf8_input(self):
+        payload = {
+            "important_changes": [
+                {"date": "2026-12-18", "fact": "日本語の事実"}
+            ]
+        }
+        stdin = io.TextIOWrapper(
+            io.BytesIO(json.dumps(payload, ensure_ascii=False).encode("utf-8")),
+            encoding="ascii",
+            errors="strict",
+        )
+        stdout = io.StringIO()
+        with patch("sys.stdin", stdin), redirect_stdout(stdout):
+            code = main(["--from", "2026-11-30", "--to", "2026-12-30"])
+        self.assertEqual(code, 0)
+        result = json.loads(stdout.getvalue())
+        self.assertEqual(
+            result["important_changes"]["accepted"][0]["item"]["fact"],
+            "日本語の事実",
+        )
 
     def test_non_strict_stale_exit_code(self):
         code, _, _ = self.run_cli(
